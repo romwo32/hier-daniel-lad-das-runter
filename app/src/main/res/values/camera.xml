@@ -10,7 +10,7 @@
     <string name="camera_starting">Kamera wird gestartet …</string>
     <string name="calibration">2 von 3 · Zielabstand</string>
     <string name="ready">3 von 3 · Einspannen</string>
-    <string name="camera_live">Lege den Ball mittig vor den Roboter. Speichere den Abstand, bei dem er später anhalten soll.</string>
+    <string name="camera_live">Platziere den Ball mittig im gewünschten Stoppabstand und speichere ihn.</string>
     <string name="center_ball">Bringe die Ballmitte zwischen die beiden Linien. Wähle dabei den gewünschten Stoppabstand.</string>
     <string name="show_ball">Zeige den ganzen roten Ball mittig im Bild, um den Stoppabstand zu speichern.</string>
     <string name="need_ball">Bringe den Ball ins Bild. Ohne Drehmessung kann der Roboter nicht suchen.</string>
@@ -39,7 +39,7 @@
     <string name="curve_right">Rechtskurve</string>
     <string name="straight">Geradeaus</string>
     <string name="target_reached">Ziel erreicht · wartet</string>
-    <string name="camera_settings">Kamerabild einstellen</string>
+    <string name="camera_settings">Kamerabild</string>
     <string name="upside_down">Bild und Lenkung um 180° drehen</string>
     <string name="show_mask">Nur Rot farbig anzeigen</string>
     <string name="reverse_drive">Vorwärts und rückwärts tauschen</string>
@@ -50,9 +50,9 @@
     <string name="search_timeout">Suche nach 20 s beendet · gestoppt</string>
     <string name="search_finished">360° gesucht · kein Ball gefunden · gestoppt</string>
     <string name="preview">1 von 3 · Kamera</string>
-    <string name="mount_near">Jetzt Handy einspannen. Der Ball ist schon am Ziel. Lege ihn weiter weg, damit der Roboter nach dem Countdown losfährt.</string>
+    <string name="mount_near">Jetzt Handy einspannen. Lege den Ball weiter weg, damit der Roboter nach dem Countdown losfährt.</string>
     <string name="preview_no_board">Du kannst den Abstand ausprobieren. Zum Fahren zuerst im Hauptmenü den Roboter verbinden.</string>
-    <string name="preview_help">Bei der Kalibrierung legst du fest, wie nah der Roboter an den roten Ball heranfahren soll.</string>
+    <string name="preview_help">Lege zuerst fest, wie nah der Roboter an den roten Ball fahren soll.</string>
     <string name="drive_once">Einmal hinfahren</string>
     <string name="drive_continuous">Weiter verfolgen</string>
     <string name="setup_once">Du hast %1$d s zum Einspannen. Nach %2$d s Stillstand am Ball endet die Fahrt.</string>

@@ -61,9 +61,13 @@ final class CameraPreviewController {
     private void fehlerAnsicht(boolean fehler) {
         erneutButton.setVisibility(fehler ? View.VISIBLE : View.GONE);
         int sichtbar = fehler ? View.GONE : View.VISIBLE;
+        activity.findViewById(R.id.camera_unavailable_icon).setVisibility(fehler ? View.VISIBLE : View.GONE);
         activity.findViewById(R.id.processed_image).setVisibility(sichtbar);
         activity.findViewById(R.id.detection_result).setVisibility(sichtbar);
         activity.findViewById(R.id.camera_options).setVisibility(sichtbar);
-        activity.findViewById(R.id.drive_state).setVisibility(sichtbar);
+        if (fehler) {
+            TextView titel = activity.findViewById(R.id.drive_state);
+            titel.setText(R.string.nav_camera);
+        }
     }
 }

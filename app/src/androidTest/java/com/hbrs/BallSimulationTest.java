@@ -3,10 +3,12 @@ package com.hbrs;
 import android.Manifest;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
+import android.view.MotionEvent;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -29,6 +31,9 @@ import static org.junit.Assume.assumeTrue;
 public final class BallSimulationTest {
     private final Instrumentation android = InstrumentationRegistry.getInstrumentation();
     private MainActivity2 app;
+    private SharedPreferences profil;
+    private Integer tempoVorher;
+    private Boolean antriebVorher, lenkungVorher;
     private final List<Probe> pakete = new ArrayList<>();
 
     private static final class Probe {
@@ -53,6 +58,16 @@ public final class BallSimulationTest {
     }
 
     @Before public void starten() {
+        profil = android.getTargetContext().getSharedPreferences("fahrprofil", 0);
+        var vorher = profil.getAll();
+        tempoVorher = (Integer) vorher.get("tempo");
+        antriebVorher = (Boolean) vorher.get("antrieb");
+        lenkungVorher = (Boolean) vorher.get("lenkung");
+        profil.edit().remove("tempo").remove("antrieb").remove("lenkung").apply();
+        appOeffnen();
+    }
+
+    private void appOeffnen() {
         app = (MainActivity2) android.startActivitySync(new Intent(android.getTargetContext(),
                 MainActivity2.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         warten("Fenster", 8000, app::hasWindowFocus);
@@ -62,6 +77,11 @@ public final class BallSimulationTest {
 
     @After public void beenden() {
         if (app != null) android.runOnMainSync(app::finish);
+        var alt = profil.edit().remove("tempo").remove("antrieb").remove("lenkung");
+        if (tempoVorher != null) alt.putInt("tempo", tempoVorher);
+        if (antriebVorher != null) alt.putBoolean("antrieb", antriebVorher);
+        if (lenkungVorher != null) alt.putBoolean("lenkung", lenkungVorher);
+        alt.apply();
     }
 
     private interface Pruefung { boolean ok(); }
@@ -261,11 +281,119 @@ public final class BallSimulationTest {
         });
     }
 
+    private void tempo(float wert) {
+        klick(R.id.open_settings);
+        android.runOnMainSync(() -> {
+            com.google.android.material.slider.Slider regler = app.findViewById(R.id.speed_slider);
+            regler.setValue(wert);
+        });
+        klick(R.id.exit_sim);
+    }
+
+    private void joystick(int aktion) {
+        android.runOnMainSync(() -> {
+            View pad = app.findViewById(R.id.drive_pad);
+            long jetzt = SystemClock.uptimeMillis();
+            MotionEvent event = MotionEvent.obtain(jetzt, jetzt,
+                    aktion, pad.getWidth() * 0.5f, 0, 0);
+            try {
+                assertTrue(pad.dispatchTouchEvent(event));
+            } finally {
+                event.recycle();
+            }
+        });
+    }
+
+    private double streckeProSekunde() {
+        klick(R.id.open_manual_sim);
+        warten("Joystick", 4000, () -> app.findViewById(R.id.drive_pad).getWidth() > 0);
+        double[] x = new double[2];
+        android.runOnMainSync(() -> {
+            pakete.clear();
+            x[0] = app.extras.versuch.welt.x;
+        });
+        joystick(MotionEvent.ACTION_DOWN);
+        SystemClock.sleep(900);
+        joystick(MotionEvent.ACTION_UP);
+        long[] dauer = new long[1];
+        android.runOnMainSync(() -> {
+            x[1] = app.extras.versuch.welt.x;
+            Probe start = pakete.stream().filter(Probe::bewegt).findFirst().orElseThrow(AssertionError::new);
+            assertFalse(letzte().bewegt());
+            dauer[0] = letzte().paket.zeit - start.paket.zeit;
+        });
+        klick(R.id.exit_sim);
+        assertTrue(dauer[0] > 0);
+        return (x[1] - x[0]) * 1000 / dauer[0];
+    }
+
+    @Test public void tempoBleibtNachNeustartUndAendertStrecke() {
+        tempo(10);
+        double normal = streckeProSekunde();
+        tempo(15);
+        android.runOnMainSync(app::finish);
+        android.waitForIdleSync();
+        appOeffnen();
+        android.runOnMainSync(() -> assertEquals("1,5×", text(R.id.speed_value)));
+        double schnell = streckeProSekunde();
+        Log.i("ARP-Nachweis", "Weg pro Sekunde bei 1,0x " + normal + ", bei 1,5x " + schnell);
+        assertTrue(normal > 0);
+        assertEquals(1.5, schnell / normal, 0.05);
+        klick(R.id.open_settings);
+        android.runOnMainSync(() -> assertTrue(app.findViewById(R.id.show_mask).isShown()));
+        klick(R.id.speed_reset);
+        klick(R.id.exit_sim);
+        android.runOnMainSync(() -> assertEquals("1,0×", text(R.id.speed_value)));
+    }
+
+    @Test public void manuellMitTempoUndAutomatischerTrennung() {
+        tempo(15);
+        klick(R.id.open_manual_sim);
+        warten("Steuerung", 4000, () -> app.findViewById(R.id.drive_pad).isShown()
+                && app.findViewById(R.id.drive_pad).getWidth() > 0);
+        joystick(MotionEvent.ACTION_DOWN);
+        warten("Bewegung im Feld", 3000, () -> app.extras.versuch.welt.x > 54);
+        android.runOnMainSync(() -> {
+            assertEquals(-1500, letzte().paket.m1);
+            assertEquals(1500, letzte().paket.m4);
+            assertEquals(letzte().paket.m4, app.extras.versuch.welt.m4);
+        });
+        joystick(MotionEvent.ACTION_UP);
+        android.runOnMainSync(() -> assertFalse(letzte().bewegt()));
+        klick(R.id.exit_sim);
+        android.runOnMainSync(() -> {
+            assertNull(app.extras.versuch);
+            assertFalse(app.verbunden());
+            assertEquals("1,5×", text(R.id.speed_value));
+        });
+        klick(R.id.open_drive);
+        android.runOnMainSync(() -> {
+            assertFalse(aktiv(R.id.drive_pad));
+            assertFalse(app.findViewById(R.id.manual_slot).isShown());
+        });
+    }
+
+    @Test public void tempoGiltAuchFuerBallverfolgung() {
+        tempo(12);
+        simulation();
+        klick(R.id.reference);
+        android.runOnMainSync(() -> app.extras.versuch.welt.platzieren(165, 84));
+        warten("Ball entfernt", 4000, this::ballWeiterWeg);
+        klick(R.id.follow_ball);
+        warten("Automatische Fahrt", BallFahrt.COUNTDOWN_MS + 4000, () -> letzte().bewegt());
+        android.runOnMainSync(() -> {
+            assertEquals(-420, letzte().paket.m1);
+            assertEquals(420, letzte().paket.m4);
+        });
+        klick(R.id.stop);
+        klick(R.id.close_camera);
+        android.runOnMainSync(() -> assertEquals("1,2×", text(R.id.speed_value)));
+    }
+
     @Test public void trockentestNutztCameraXOhneBluetooth() {
         boolean rueckkamera = new CameraXQuelle(app).verfuegbar();
         assumeTrue(!rueckkamera || app.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED);
-        klick(R.id.virtual_orb);
-        klick(R.id.open_camera);
+        klick(R.id.open_dry_run);
         if (rueckkamera) {
             warten("CameraX", 15000, () -> ((ImageView) app.findViewById(R.id.processed_image)).getDrawable() != null);
         } else {
@@ -283,7 +411,6 @@ public final class BallSimulationTest {
             assertFalse(aktiv(R.id.follow_ball));
         });
         klick(R.id.close_camera);
-        klick(R.id.virtual_orb);
         android.runOnMainSync(() -> {
             assertFalse(app.verbunden());
             assertTrue(app.findViewById(R.id.connect).isShown());

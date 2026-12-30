@@ -55,6 +55,12 @@ public class MainActivity2TouchTest {
                 new Intent(instrumentation.getTargetContext(), MainActivity2.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         instrumentation.waitForIdleSync();
+        instrumentation.runOnMainSync(() -> {
+            com.google.android.material.bottomnavigation.BottomNavigationView navigation =
+                    activity.findViewById(R.id.bottom_nav);
+            navigation.setSelectedItemId(R.id.nav_drive);
+        });
+        instrumentation.waitForIdleSync();
         forward = activity.findViewById(R.id.forward);
         reverse = activity.findViewById(R.id.reverse);
         left = activity.findViewById(R.id.left);
