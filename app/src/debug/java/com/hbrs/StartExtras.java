@@ -1,0 +1,141 @@
+package com.hbrs;
+
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import com.hbrs.ORB.ORB;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+
+// Ausschließlich Debug-Oberfläche und Hardwareauswahl. Alle App-Tasten behalten ihre Listener.
+final class StartExtras {
+    private final MainActivity2 app;
+    private final CheckBox trocken;
+    private final TextView monitor;
+    private final LinearLayout inhalt;
+    private final int bildHoehe;
+    private final SimpleDateFormat uhr = new SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT);
+    private String letzterEintrag = "";
+    private ORB board;
+    Fahrversuch versuch;
+    VirtuellesBoard.Empfaenger beobachter;
+
+    StartExtras(MainActivity2 app) {
+        this.app = app;
+        inhalt = app.findViewById(R.id.camera_content);
+        bildHoehe = app.findViewById(R.id.processed_image).getLayoutParams().height;
+        View kamera = app.findViewById(R.id.open_camera);
+        ViewGroup menue = (ViewGroup) kamera.getParent();
+        Button start = new Button(app);
+        start.setId(R.id.open_fahrtest);
+        start.setText(R.string.open_simulation);
+        start.setOnClickListener(v -> {
+            Fahrversuch feld = new Fahrversuch(app);
+            if (!wechsel(feld, true)) return;
+            inhalt.addView(feld.ansicht, 0, new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+            app.findViewById(R.id.processed_image).getLayoutParams().height =
+                    Math.round(108 * app.getResources().getDisplayMetrics().density);
+            app.kameraOeffnen();
+        });
+        menue.addView(start, menue.indexOfChild(kamera) + 1);
+        trocken = new CheckBox(app);
+        trocken.setId(R.id.virtual_orb);
+        trocken.setSaveEnabled(false);
+        trocken.setText("Virtuelles ORB (ohne Bluetooth)");
+        trocken.setOnClickListener(v -> {
+            if (!wechsel(null, trocken.isChecked())) trocken.toggle();
+        });
+        menue.addView(trocken, menue.indexOfChild(kamera));
+
+        // Der Monitor bleibt beim Scrollen und bei manueller Fahrt sichtbar.
+        View steuerung = app.findViewById(R.id.controls_scroll);
+        View panel = app.findViewById(R.id.camera_panel);
+        ViewGroup wurzel = (ViewGroup) steuerung.getParent();
+        wurzel.removeView(steuerung);
+        wurzel.removeView(panel);
+        LinearLayout spalte = new LinearLayout(app);
+        spalte.setOrientation(LinearLayout.VERTICAL);
+        spalte.setMotionEventSplittingEnabled(false);
+        wurzel.addView(spalte, MATCH_PARENT, MATCH_PARENT);
+        monitor = new TextView(app);
+        monitor.setId(R.id.orb_monitor);
+        monitor.setVisibility(View.GONE);
+        monitor.setBackgroundColor(0xff102039);
+        monitor.setTextColor(Color.WHITE);
+        monitor.setTextSize(12);
+        monitor.setTypeface(Typeface.MONOSPACE);
+        monitor.setLines(4);
+        monitor.setPadding(16, 8, 16, 8);
+        spalte.addView(monitor, MATCH_PARENT, WRAP_CONTENT);
+        FrameLayout rahmen = new FrameLayout(app);
+        rahmen.setMotionEventSplittingEnabled(false);
+        spalte.addView(rahmen, new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
+        rahmen.addView(steuerung);
+        rahmen.addView(panel);
+    }
+
+    private boolean wechsel(Fahrversuch feld, boolean virtuell) {
+        ORB neu = virtuell ? new ORB(orb -> new VirtuellesBoard(orb, this::empfangen)) : null;
+        BildQuelle quelle = feld == null ? new CameraXQuelle(app) : feld;
+        Fahrversuch vorher = versuch;
+        String vorherigerEintrag = letzterEintrag;
+        letzterEintrag = "";
+        versuch = feld;
+        if (!app.hardwareWechseln(board, neu, quelle)) {
+            versuch = vorher;
+            letzterEintrag = vorherigerEintrag;
+            if (neu != null) neu.close();
+            Toast.makeText(app, R.string.robot_busy, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        board = neu;
+        monitor.setVisibility(virtuell ? View.VISIBLE : View.GONE);
+        if (virtuell) {
+            TextView status = app.findViewById(R.id.status);
+            status.setText("Virtuelles Board aktiv · kein Funk");
+        } else {
+            letzterEintrag = "";
+        }
+        return true;
+    }
+
+    void kameraGeschlossen() {
+        if (versuch == null) return;
+        inhalt.removeView(versuch.ansicht);
+        app.findViewById(R.id.processed_image).getLayoutParams().height = bildHoehe;
+        ((ScrollView) app.findViewById(R.id.camera_scroll)).scrollTo(0, 0);
+        wechsel(null, trocken.isChecked());
+    }
+
+    private void empfangen(VirtuellesBoard.Paket p) {
+        if (versuch != null) {
+            versuch.welt.m1 = p.m1;
+            versuch.welt.m4 = p.m4;
+        }
+        String art = versuch == null ? "TROCKENTEST" : "SIMULATION";
+        String phase = app.ballModus.phase().name();
+        if (app.findViewById(R.id.controls_scroll).isShown() && (p.m1 != 0 || p.m4 != 0)) {
+            phase = "MANUELL";
+        }
+        String werte = "M1=" + p.m1 + "  M4=" + p.m4;
+        String eintrag = uhr.format(new Date()) + " · " + werte;
+        Log.i("ARP-ORB", art + " " + phase + " " + eintrag);
+        monitor.setText(art + " · ohne Bluetooth\n" + phase + "  " + werte
+                + "\n" + eintrag + "\n" + letzterEintrag);
+        letzterEintrag = eintrag;
+        if (beobachter != null) beobachter.empfangen(p);
+    }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="preview_no_board">Zum Testen ohne Roboter wähle im Hauptmenü „Virtuelles ORB (ohne Bluetooth)“. Hier kannst du schon den Abstand ausprobieren.</string>
+    <string name="camera_missing">Keine Rückkamera verfügbar. Wähle im Hauptmenü „Ball simulieren“ oder starte die App auf deinem Handy.</string>
+    <string name="need_board">Verbinde im Hauptmenü den Roboter oder wähle „Virtuelles ORB (ohne Bluetooth)“. Speichere dann den Abstand erneut.</string>
+    <item type="id" name="open_fahrtest" />
+    <item type="id" name="virtual_orb" />
+    <item type="id" name="sim_feld" />
+    <item type="id" name="sim_ball" />
+    <item type="id" name="sim_stoerung" />
+    <item type="id" name="orb_monitor" />
+    <string name="open_simulation">Ball simulieren</string>
+    <string name="robot_busy">Zuerst die Fahrt und die Roboterverbindung beenden.</string>
+</resources>
