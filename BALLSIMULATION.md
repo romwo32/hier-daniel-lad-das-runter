@@ -10,9 +10,9 @@
 | Virtuelles ORB + Kamera und Ballverfolgung | CameraX-Rückkamera und Drehsensor | Paketmonitor ohne Funk |
 | Ball simulieren | Pixelbild und Kamerarichtung aus dem Testfeld | Paketmonitor und Kettenmodell ohne Funk |
 
-Die beiden unteren Optionen gibt es nur in Debug. Android Studio startet **app**. Der zweite Gradle-Einstieg `ARP-Android-Test` bindet denselben Modulordner als **handy** ein. Beide verwenden `com.hbrs.arp.ballverfolgung`. Die frühere separate Installation `com.hbrs.arp.virtuell` ist für diesen Stand überflüssig.
+Die beiden unteren Optionen gibt es nur in Debug. Android Studio startet das Modul **app** mit der Paket-ID `com.hbrs.arp.ballverfolgung`.
 
-Auf dem lokalen Emulator **Medium Phone API 37** ist die virtuelle 3D-Rückkamera abgeschaltet (`hw.camera.back=none`). Diese Einstellung gilt für das ganze virtuelle Gerät. Die App prüft die verfügbaren Kameras. Fehlt die Rückkamera, erscheint ein Hinweis im Kameramodus. Wähle im Hauptmenü **Ball simulieren** für das Testfeld. Auf einem Handy fordert CameraX die physische Rückkamera an.
+Falls auf einem Emulator keine virtuelle Rückkamera aktiviert ist (`hw.camera.back=none`), prüft die App die verfügbaren Kameras und zeigt im Kameramodus einen Hinweis an. Wähle dann im Hauptmenü **Ball simulieren** für das Testfeld. Auf einem Handy fordert CameraX die physische Rückkamera an.
 
 ## Welche Entscheidungen trifft die App?
 

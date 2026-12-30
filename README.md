@@ -8,7 +8,7 @@ Die App heißt **ARP Ballverfolgung**. Startpunkt für alle Betriebsarten ist `M
 
 ## In Android Studio starten
 
-1. In Android Studio das bestehende Projekt verwenden. Der App-Code liegt in **BALLVERFOLGUNG-FINAL/app**.
+1. Diesen Projektordner in Android Studio öffnen (**File → Open**). Der App-Code liegt in **app/**.
 2. Gradle synchronisieren. Getestet wurde der Build mit JDK 21 und Android SDK 36. Gradle lädt CameraX und OpenCV 4.13.0.
 3. Das Handy als Gerät auswählen und **app ▶** starten. Mit drahtlosem Debugging oder der fertig gebauten APK geht das auch ohne USB-Kabel.
 4. Zum manuellen Installieren die Datei `app/build/outputs/apk/debug/app-debug.apk` nach dem Build auf das Handy übertragen und öffnen.
@@ -156,4 +156,4 @@ Für [BallSimulationTest.java](app/src/androidTest/java/com/hbrs/BallSimulationT
 
 Die Android-App nutzt OpenCV 4.13.0. Der reale Fahrtest steht aus. Prüft mit eurem Handy besonders die Bildrate, die Drehrichtung, Schatten, Reflexionen, den Bremsweg und den Verbindungsabbruch. Die Startwerte in `BallFahrt.java` lassen sich danach anpassen.
 
-Die ORB-Klassen stammen aus dem Kursmaterial von Thomas Breuer. Die Herkunftshinweise stehen in den Dateien. [Lizenz](../LICENSE)
+Die ORB-Klassen stammen aus dem Kursmaterial von Thomas Breuer. Die Herkunftshinweise stehen in den Dateien. [Lizenz](LICENSE)
