@@ -5,7 +5,10 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.content.pm.PackageManager;
+import java.util.Locale;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -73,6 +76,27 @@ public class MainActivity2 extends AppCompatActivity
     };
 
     @Override
+    protected void attachBaseContext(Context base) {
+        String sprache = base.getSharedPreferences("sprache", MODE_PRIVATE).getString("code", "de");
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLocale(Locale.forLanguageTag(sprache));
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
+
+    private void spracheWechseln() {
+        // Beim Neuaufbau der Activity würde eine aktive ORB-Verbindung geschlossen.
+        if (!verbindenButton.isEnabled() || verbunden()) {
+            android.widget.Toast.makeText(this, R.string.language_disconnect,
+                    android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        var prefs = getSharedPreferences("sprache", MODE_PRIVATE);
+        String ziel = "de".equals(prefs.getString("code", "de")) ? "en" : "de";
+        prefs.edit().putString("code", ziel).apply();
+        recreate();
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         EdgeToEdge.enable(this);
@@ -86,6 +110,7 @@ public class MainActivity2 extends AppCompatActivity
         });
 
         verbindenButton = binding.connect;
+        binding.languageSwitch.setOnClickListener(v -> spracheWechseln());
         vorwaertsButton = binding.forward;
         rueckwaertsButton = binding.reverse;
         linksButton = binding.left;
@@ -173,8 +198,8 @@ public class MainActivity2 extends AppCompatActivity
         aktualisiereHeroStatus();
     }
 
-    private static String tempoText(int zehntel) {
-        return String.format(java.util.Locale.GERMANY, "%.1f×", zehntel / 10f);
+    private String tempoText(int zehntel) {
+        return getString(R.string.speed_value_format, zehntel / 10f);
     }
 
     private void zeigeSeite(int id) {
@@ -190,6 +215,7 @@ public class MainActivity2 extends AppCompatActivity
         binding.headerTitle.setVisibility(einstellungen ? View.GONE : View.VISIBLE);
         binding.bottomNav.setVisibility(einstellungen ? View.GONE : View.VISIBLE);
         binding.bottomNavDivider.setVisibility(einstellungen ? View.GONE : View.VISIBLE);
+        binding.languageSwitch.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
         binding.homePage.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
         binding.drivePage.setVisibility(id == R.id.nav_drive ? View.VISIBLE : View.GONE);
         binding.setupPage.setVisibility(einstellungen ? View.VISIBLE : View.GONE);

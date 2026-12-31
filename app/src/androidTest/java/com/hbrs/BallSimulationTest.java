@@ -161,7 +161,10 @@ public final class BallSimulationTest {
             app.extras.versuch.welt.platzieren(240, 84);
         });
         warten("Wiederanfahrt", 3000, () -> letzte().bewegt());
-        klick(R.id.stop);
+        warten("Wieder am Ziel", 8000, () -> letzte().phase == BallModus.Phase.ZIEL_HALT);
+        warten("Verfolgung beendet", BallFahrt.STILLSTAND_SEKUNDEN * 1000 + 3000,
+                () -> text(R.id.drive_state).equals(app.getString(R.string.follow_done)));
+        android.runOnMainSync(() -> assertEquals(BallModus.Phase.GESTOPPT, app.ballModus.phase()));
     }
 
     @Test public void messungErforderlichUndKeineFahrtBeimVerschieben() {
@@ -334,7 +337,7 @@ public final class BallSimulationTest {
         android.runOnMainSync(app::finish);
         android.waitForIdleSync();
         appOeffnen();
-        android.runOnMainSync(() -> assertEquals("1,5×", text(R.id.speed_value)));
+        android.runOnMainSync(() -> assertEquals(app.getString(R.string.speed_value_format, 1.5f), text(R.id.speed_value)));
         double schnell = streckeProSekunde();
         Log.i("ARP-Nachweis", "Weg pro Sekunde bei 1,0x " + normal + ", bei 1,5x " + schnell);
         assertTrue(normal > 0);
@@ -343,7 +346,7 @@ public final class BallSimulationTest {
         android.runOnMainSync(() -> assertTrue(app.findViewById(R.id.show_mask).isShown()));
         klick(R.id.speed_reset);
         klick(R.id.exit_sim);
-        android.runOnMainSync(() -> assertEquals("1,0×", text(R.id.speed_value)));
+        android.runOnMainSync(() -> assertEquals(app.getString(R.string.speed_value_format, 1.0f), text(R.id.speed_value)));
     }
 
     @Test public void manuellMitTempoUndAutomatischerTrennung() {
@@ -364,7 +367,7 @@ public final class BallSimulationTest {
         android.runOnMainSync(() -> {
             assertNull(app.extras.versuch);
             assertFalse(app.verbunden());
-            assertEquals("1,5×", text(R.id.speed_value));
+            assertEquals(app.getString(R.string.speed_value_format, 1.5f), text(R.id.speed_value));
         });
         klick(R.id.open_drive);
         android.runOnMainSync(() -> {
@@ -387,7 +390,7 @@ public final class BallSimulationTest {
         });
         klick(R.id.stop);
         klick(R.id.close_camera);
-        android.runOnMainSync(() -> assertEquals("1,2×", text(R.id.speed_value)));
+        android.runOnMainSync(() -> assertEquals(app.getString(R.string.speed_value_format, 1.2f), text(R.id.speed_value)));
     }
 
     @Test public void trockentestNutztCameraXOhneBluetooth() {
@@ -407,7 +410,7 @@ public final class BallSimulationTest {
             assertNull(app.extras.versuch);
             assertTrue(app.verbunden());
             assertFalse(app.findViewById(R.id.connect).isShown());
-            assertTrue(text(R.id.orb_monitor).contains("TROCKENTEST"));
+            assertTrue(text(R.id.orb_monitor).contains(app.getString(R.string.dry_run)));
             assertFalse(aktiv(R.id.follow_ball));
         });
         klick(R.id.close_camera);

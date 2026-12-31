@@ -4,7 +4,9 @@ Diese Version lässt einen Kettenroboter einem roten Ball folgen. Die Rückkamer
 
 Die App heißt **ARP Ballverfolgung**. Startpunkt für alle Betriebsarten ist `MainActivity2`. [Entscheidungen, Datenfluss und Nachweise](BALLSIMULATION.md)
 
-**Ohne Roboter testen** · Starte die Debug-Version und wähle [Ball simulieren](#ball-simulieren). Dafür reichen ein Android-Handy oder ein Emulator.
+**Tutorial starten** zeigt dir direkt auf der Startseite die wichtigsten Funktionen und führt dich zu Fahrtempo und Kameraoptionen. Du kannst die Tour jederzeit beenden.
+
+**Ohne Roboter testen** · Im Debug-Build gibt es auf der Startseite den Bereich **Simulation**. Für den Joystick wähle **Steuerung simulieren**, für die Kamera im Testfeld [Ballverfolgung simulieren](#ballverfolgung-simulieren). Bei verbundenem echten Roboter zuerst **Roboter trennen** wählen.
 
 ## In Android Studio starten
 
@@ -13,27 +15,33 @@ Die App heißt **ARP Ballverfolgung**. Startpunkt für alle Betriebsarten ist `M
 3. Das Handy als Gerät auswählen und **app ▶** starten. Mit drahtlosem Debugging oder der fertig gebauten APK geht das auch ohne USB-Kabel.
 4. Zum manuellen Installieren die Datei `app/build/outputs/apk/debug/app-debug.apk` nach dem Build auf das Handy übertragen und öffnen.
 
-## Ball simulieren
+## Steuerung und Tempo
 
-1. Starte **app** in der Variante **debug**. Tippe auf **Ball simulieren**. Das Feld zeigt den Roboter von oben, darunter siehst du die vom Roboter verarbeiteten Kamerapixel.
+**Roboter steuern** öffnet die manuelle Steuerung des verbundenen ORB. Unter **Steuerung simulieren** bewegst du mit demselben Joystick und denselben Tasten das Fahrzeug im Testfeld. Die Draufsicht zeigt den Weg. Loslassen stoppt die Ketten. **Zurück** beendet die Simulation und trennt das virtuelle Board.
+
+Unter **Roboter-Einstellungen → Fahrtempo** stellst du den Faktor in Zehntelschritten von 0,5× bis 1,5× ein. Der Standard ist 1,0×. Der Faktor gilt auch für Kurven, Suchdrehung und Ballverfolgung. Änderungen werden sofort gespeichert. Auch ein erhöhtes Tempo bleibt nach der Simulation und nach einem Neustart für den echten Roboter aktiv. Mit **Standard · 1,0×** setzt du den Faktor zurück. Oben siehst du den aktiven Faktor.
+
+## Ballverfolgung simulieren
+
+1. Starte **app** in der Variante **debug**. Tippe auf **Ballverfolgung simulieren**. Das Feld zeigt den Roboter von oben, darunter siehst du die vom Roboter verarbeiteten Kamerapixel.
 2. Wähle **Kalibrierung starten**. Lass den Ball in der Mitte oder ziehe ihn gerade vor den Roboter auf deinen gewünschten Stoppabstand. Tippe auf **Zielabstand speichern**.
 3. Wähle **Einmal hinfahren** oder **Weiter verfolgen**. Tippe auf **Timer starten**. Ziehe den Ball im oberen Feld weiter nach rechts, weg vom Roboter. Nach 15 Sekunden richtet er sich selbst aus und fährt bis zum gespeicherten Abstand. Liegt der Ball schon am Ziel, bleiben M1 und M4 null.
 4. **Einmal hinfahren** endet nach fünf Sekunden Stillstand am Ziel. **Weiter verfolgen** bleibt dort aktiv. Ziehe den Ball deutlich weiter weg und der Roboter fährt erneut los. **Stopp** beendet die Automatik. **Startbild** setzt die Szene zurück. **Ball aus** und **Störobjekte** helfen beim Prüfen der Suche und der Bilderkennung.
-5. **Zurück** beendet die Simulation und verwirft die Referenz. Eine zuvor eingeschaltete Trockentest-Option bleibt im Hauptmenü sichtbar.
+5. **Zurück** beendet die Simulation, trennt das virtuelle Board und verwirft den gespeicherten Zielabstand.
 
 ## Handy-Trockentest
 
-Aktiviere im Debug-Hauptmenü **Virtuelles ORB (ohne Bluetooth)** und öffne **Kamera und Ballverfolgung**. Gib den Kamerazugriff frei. Tippe auf **Kalibrierung starten**. Speichere den Zielabstand mit dem echten Ball. Wähle den Modus, tippe auf **Timer starten** und spanne das Handy innerhalb von 15 Sekunden ein. Im Monitor und in Logcat unter `ARP-ORB` siehst du die resultierenden Befehle. Es werden keine Befehle per Funk gesendet. Der Suchwinkel ändert sich nur, wenn du das Handy tatsächlich drehst.
+Wähle unter **Simulation** den Eintrag **Handykamera ohne Roboter testen**. Die App startet mit echter Kamera und virtuellem ORB. Gib den Kamerazugriff frei. Tippe auf **Kalibrierung starten**. Speichere den Zielabstand mit dem echten Ball. Wähle den Modus, tippe auf **Timer starten** und spanne das Handy innerhalb von 15 Sekunden ein. Im Monitor und in Logcat unter `ARP-ORB` siehst du die resultierenden Befehle. Es werden keine Befehle per Funk gesendet. Der Suchwinkel ändert sich nur, wenn du das Handy tatsächlich drehst.
 
-Zum Wechsel auf den Roboter **Zurück** drücken, **Virtuelles ORB** ausschalten und **Verbinden** wählen. Im Release gibt es nur die echte Kamera und die physische Verbindung.
+Zum Wechsel auf den Roboter **Zurück** drücken und **Roboter verbinden** wählen. Im Release gibt es nur die echte Kamera und die physische Verbindung.
 
 ## So testest du mit Kamera und Roboter
 
 ### 1 · Zuerst das Bild prüfen
 
-Dafür kannst du den Roboter ausgeschaltet lassen. Öffne **Kamera und Ballverfolgung** und erlaube die Kamera. Halte den Ball ins Bild. Der gelbe Kreis markiert seinen Rand, das Kreuz seinen Mittelpunkt. Die beiden blauen Linien begrenzen den Bereich für die Geradeausfahrt.
+Dafür kannst du den Roboter ausgeschaltet lassen. Wähle **Ballverfolgung starten** und erlaube die Kamera. Halte den Ball ins Bild. Der gelbe Kreis markiert seinen Rand, das Kreuz seinen Mittelpunkt. Die beiden blauen Linien begrenzen den Bereich für die Geradeausfahrt.
 
-Im Hauptmenü unter **Kamerabild einstellen** kannst du das Bild bei einer kopfüber eingebauten Kamera um 180° drehen. Die App kehrt dann auch die Links-rechts-Auswertung des Bildes um. Prüfe mit dem Ball auf der linken Seite des Roboters, ob die App „Links“ anzeigt.
+Unter **Roboter-Einstellungen** kannst du das Bild bei einer kopfüber eingebauten Kamera um 180° drehen. Die App kehrt dann auch die Links-rechts-Auswertung des Bildes um. Prüfe mit dem Ball auf der linken Seite des Roboters, ob die App „Links“ anzeigt.
 
 Mit **Nur Rot farbig anzeigen** wird der Hintergrund grau. Beide Optionen bleiben beim nächsten Start erhalten. Die Farberkennung nutzt die Standardwerte aus `BallErkennung.STANDARD`.
 
@@ -45,11 +53,11 @@ Bewege den Ball weiter weg. Die Anzeige vergleicht seine Größe mit der gespeic
 
 ### 3 · Drehrichtung der Ketten prüfen
 
-Stell den Roboter zum ersten Motortest so auf, dass beide Ketten frei laufen können. Kopple das ORB in den Bluetooth-Einstellungen des Handys. Gehe in der App zurück und tippe auf **Verbinden**. Wähle das bereits gekoppelte Board aus.
+Stell den Roboter zum ersten Motortest so auf, dass beide Ketten frei laufen können. Kopple das ORB in den Bluetooth-Einstellungen des Handys. Gehe in der App zurück und tippe auf **Roboter verbinden**. Wähle das bereits gekoppelte Board aus.
 
 - **M1** ist die linke Kette, **M4** die rechte, jeweils in Fahrtrichtung gesehen.
 - Halte kurz **Vorwärts**. Lass los. Beide Motoren sollen stoppen. Dasselbe mit **Links drehen** prüfen.
-- Fährt er verkehrt herum, aktiviere **Vorwärts und rückwärts tauschen**. Dreht er zur falschen Seite, nutze **Links und rechts tauschen**. Diese Schalter gelten für Tasten, Joystick und Automatik. Prüfe sie nach jedem App-Start.
+- Fährt er verkehrt herum, aktiviere **Vorwärts und rückwärts tauschen**. Dreht er zur falschen Seite, nutze **Links und rechts tauschen**. Die Schalter unter **Roboter-Einstellungen** gelten für Tasten, Joystick und Automatik und bleiben gespeichert.
 
 Die manuelle Steuerung erneuert den Fahrbefehl alle 100 ms, auch bei ruhigem Finger. Loslassen, ein zweiter Finger, der Wechsel zur Kamera oder das Verlassen der App beenden die manuelle Fahrt.
 
@@ -100,7 +108,7 @@ Sobald der aktuelle Durchmesser mindestens so groß ist wie der gespeicherte, en
 
 ### Was machen die Motoren?
 
-`x = 2 · BallmitteX / Bildbreite − 1` ergibt links −1, mittig 0 und rechts +1. Die Tabelle zeigt die logischen Kettengeschwindigkeiten vor der Anpassung an die Montage.
+`x = 2 · BallmitteX / Bildbreite − 1` ergibt links −1, mittig 0 und rechts +1. Die Tabelle zeigt die logischen Kettengeschwindigkeiten bei 1,0× vor der Anpassung an die Montage.
 
 | Situation beim Folgen | Links | Rechts |
 | --- | ---: | ---: |

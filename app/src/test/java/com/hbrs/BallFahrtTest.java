@@ -93,6 +93,26 @@ public class BallFahrtTest {
     }
 
     @Test
+    public void followEndsWhenTheBallStaysStillInTheImage() {
+        long ruhe = BallFahrt.STILLSTAND_SEKUNDEN * 1000L;
+        assertEquals(BallFahrt.STILLSTAND_SEKUNDEN, folgen.ruheRestSekunden(START));
+        assertEquals(HALT, folgen.entscheide(0.05f, 80, START));
+        // Rauschen und ein Roboter, der neben der Mitte nicht weiterkommt, unterbrechen nicht.
+        assertEquals(RECHTS, folgen.entscheide(0.11f, 84, START + 1000));
+        assertEquals(1, folgen.ruheRestSekunden(START + ruhe - 1));
+        assertEquals(0, folgen.ruheRestSekunden(START + ruhe));
+        // Bewegt sich der Ball, wird er größer, kleiner oder verschwindet er, zählt es neu.
+        folgen.entscheide(0.3f, 80, START + ruhe);
+        assertEquals(BallFahrt.STILLSTAND_SEKUNDEN, folgen.ruheRestSekunden(START + ruhe));
+        folgen.entscheide(0.3f, 60, START + ruhe + 1000);
+        assertEquals(BallFahrt.STILLSTAND_SEKUNDEN, folgen.ruheRestSekunden(START + ruhe + 1000));
+        folgen.entscheide(0, 0, START + ruhe + 2000);
+        folgen.entscheide(0.3f, 60, START + ruhe + 3000);
+        assertEquals(BallFahrt.STILLSTAND_SEKUNDEN, folgen.ruheRestSekunden(START + ruhe + 3000));
+        assertEquals(0, folgen.ruheRestSekunden(START + ruhe * 2 + 3000));
+    }
+
+    @Test
     public void rejectStaleAndInvalidTimestamps() {
         assertTrue(BallFahrt.frisch(10, 509));
         assertFalse(BallFahrt.frisch(10, 510));

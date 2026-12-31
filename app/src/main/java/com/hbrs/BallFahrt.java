@@ -6,6 +6,11 @@ final class BallFahrt {
     // Hier die beiden Zeiten in Sekunden einstellen. Die Anzeige liest dieselben Werte.
     static final int EINSPANN_SEKUNDEN = 15;
     static final int ZIELHALT_SEKUNDEN = 5;
+    // Dauerverfolgung: So lange muss der Ball im Bild ruhen, bis die Verfolgung endet.
+    static final int STILLSTAND_SEKUNDEN = 15;
+    // Messrauschen: Kleinere Änderungen von Lage und Größe gelten noch als ruhender Ball.
+    static final float RUHE_LAGE = 0.10f;
+    static final float RUHE_GROESSE = 0.15f;
     static final int COUNTDOWN_MS = EINSPANN_SEKUNDEN * 1000;
     enum Modus { EINMAL, VERFOLGEN }
     static final int TIMEOUT_MS = 500;
@@ -27,6 +32,8 @@ final class BallFahrt {
     private final float referenzPx;
     private final long start;
     private boolean amZiel;
+    private float ruheX, ruheDurchmesser;
+    private long ruheSeit = -1;
 
     BallFahrt(Modus modus, float referenzPx, long jetzt) {
         this.modus = modus;
@@ -52,12 +59,26 @@ final class BallFahrt {
         return (int) Math.max(0, (zielSeit + ZIELHALT_SEKUNDEN * 1000L - jetzt + 999) / 1000);
     }
 
+    // Zählt, wie lange der Ball schon unverändert im Bild liegt, egal was der Roboter gerade tut.
+    // So endet die Verfolgung auch dann, wenn der Roboter knapp neben der Mitte stehen bleibt.
+    int ruheRestSekunden(long jetzt) {
+        if (ruheSeit < 0) return STILLSTAND_SEKUNDEN;
+        return (int) Math.max(0, (ruheSeit + STILLSTAND_SEKUNDEN * 1000L - jetzt + 999) / 1000);
+    }
+
     // Nur ein durchgehender Halt vor dem sichtbaren, zentrierten Ball zählt.
     // Auf der Stelle drehen oder den Ball suchen unterbricht die Wartezeit.
     Befehl entscheide(float x, float durchmesser, long bildZeit) {
         if (bildZeit < start || durchmesser <= 0 || referenzPx <= 0) {
             zielSeit = -1;
+            ruheSeit = -1;
             return Befehl.HALT;
+        }
+        if (ruheSeit < 0 || Math.abs(x - ruheX) > RUHE_LAGE
+                || Math.abs(durchmesser - ruheDurchmesser) > ruheDurchmesser * RUHE_GROESSE) {
+            ruheX = x;
+            ruheDurchmesser = durchmesser;
+            ruheSeit = bildZeit;
         }
         // Nach einem Halt erst bei mehr als 12,5 % zusätzlichem Abstand wieder anfahren.
         amZiel = amZiel ? durchmesser * 9 >= referenzPx * 8

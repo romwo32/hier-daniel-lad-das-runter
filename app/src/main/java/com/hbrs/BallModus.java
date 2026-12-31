@@ -148,7 +148,8 @@ final class BallModus {
         if (!antrieb.verbunden()) return app.getString(R.string.need_board);
         if (durchmesser <= 0 && !sucheMoeglich()) return app.getString(R.string.need_ball);
         return app.getString(modus() == BallFahrt.Modus.EINMAL ? R.string.setup_once : R.string.setup_follow,
-                BallFahrt.EINSPANN_SEKUNDEN, BallFahrt.ZIELHALT_SEKUNDEN);
+                BallFahrt.EINSPANN_SEKUNDEN, modus() == BallFahrt.Modus.EINMAL
+                        ? BallFahrt.ZIELHALT_SEKUNDEN : BallFahrt.STILLSTAND_SEKUNDEN);
     }
 
     private void messen() {
@@ -272,30 +273,42 @@ final class BallModus {
             return;
         }
         if (suche != null) sucheBeenden();
-        if (befehl == BallFahrt.Befehl.HALT && fahrt.modus == BallFahrt.Modus.EINMAL) {
-            int verbleibend = fahrt.zielRestSekunden(zeit);
+        boolean einmal = fahrt.modus == BallFahrt.Modus.EINMAL;
+        // Dauerverfolgung endet, sobald der Ball lange genug unverändert im Bild liegt.
+        int ruhe = fahrt.ruheRestSekunden(zeit);
+        if (!einmal && ruhe == 0) {
+            stoppen(R.string.follow_done);
+            return;
+        }
+        if (befehl == BallFahrt.Befehl.HALT) {
+            int verbleibend = einmal ? fahrt.zielRestSekunden(zeit) : ruhe;
             if (verbleibend == 0) {
                 stoppen(R.string.once_done);
                 return;
             }
             phase = Phase.ZIEL_HALT;
             antrieb.motoren(0, 0);
-            zustand.setText(app.getString(R.string.once_countdown, verbleibend));
+            zustand.setText(app.getString(
+                    einmal ? R.string.once_countdown : R.string.follow_countdown, verbleibend));
             return;
         }
         phase = switch (befehl) {
             case LINKS, RECHTS -> Phase.AUSRICHTEN;
-            case HALT -> Phase.ZIEL_HALT;
             default -> Phase.VERFOLGEN;
         };
         antrieb.motoren(befehl.links, befehl.rechts);
+        // Ruht der Ball schon einige Sekunden, obwohl der Roboter noch korrigiert, Restzeit zeigen.
+        if (!einmal && ruhe <= BallFahrt.STILLSTAND_SEKUNDEN - 3) {
+            zustand.setText(app.getString(R.string.follow_countdown, ruhe));
+            return;
+        }
         zustand.setText(switch (befehl) {
             case LINKS -> R.string.turning_left;
             case RECHTS -> R.string.turning_right;
             case GERADE -> R.string.straight;
             case KURVE_LINKS -> R.string.curve_left;
             case KURVE_RECHTS -> R.string.curve_right;
-            case HALT -> R.string.target_reached;
+            case HALT -> throw new IllegalStateException();
         });
     }
 

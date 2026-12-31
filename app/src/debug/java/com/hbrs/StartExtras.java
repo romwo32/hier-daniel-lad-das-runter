@@ -112,7 +112,7 @@ final class StartExtras {
         monitor.setVisibility(virtuell ? View.VISIBLE : View.GONE);
         if (virtuell) {
             TextView status = app.findViewById(R.id.status);
-            status.setText("Virtuelles ORB aktiv · ohne Bluetooth");
+            status.setText(R.string.virtual_status);
         } else {
             letzterEintrag = "";
         }
@@ -138,15 +138,22 @@ final class StartExtras {
 
     private void empfangen(VirtuellesBoard.Paket p) {
         if (versuch != null) versuch.motorpaket(p);
-        String art = versuch == null ? "TROCKENTEST" : "SIMULATION";
-        String phase = app.ballModus.phase().name();
+        String art = app.getString(versuch == null ? R.string.dry_run : R.string.simulation_label);
+        String phase = app.getString(switch (app.ballModus.phase()) {
+            case GESTOPPT -> R.string.phase_stopped;
+            case EINSPANNEN -> R.string.phase_mount;
+            case SUCHE -> R.string.phase_search;
+            case AUSRICHTEN -> R.string.phase_align;
+            case VERFOLGEN -> R.string.phase_track;
+            case ZIEL_HALT -> R.string.phase_target;
+        });
         if (app.findViewById(R.id.controls_scroll).isShown() && (p.m1 != 0 || p.m4 != 0)) {
-            phase = "MANUELL";
+            phase = app.getString(R.string.manual_label);
         }
         String werte = "M1=" + p.m1 + "  M4=" + p.m4;
         String eintrag = uhr.format(new Date()) + " · " + werte;
         Log.i("ARP-ORB", art + " " + phase + " " + eintrag);
-        monitor.setText(art + " · ohne Bluetooth\n" + phase + "  " + werte
+        monitor.setText(app.getString(R.string.monitor_title, art) + "\n" + phase + "  " + werte
                 + "\n" + eintrag + "\n" + letzterEintrag);
         letzterEintrag = eintrag;
         if (beobachter != null) beobachter.empfangen(p);

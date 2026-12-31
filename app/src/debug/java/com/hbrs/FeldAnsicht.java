@@ -21,7 +21,7 @@ final class FeldAnsicht extends View {
         super(context);
         this.welt = welt;
         this.neuerBall = neuerBall;
-        setContentDescription("Testfeld. Ins Feld tippen oder den roten Ball ziehen.");
+        setContentDescription(getResources().getString(R.string.field_hint));
         setBackgroundColor(0xff102039);
         setClickable(true);
         spurLoeschen();

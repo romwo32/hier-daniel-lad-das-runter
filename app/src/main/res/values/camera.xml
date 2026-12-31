@@ -18,7 +18,7 @@
     <string name="active_follow">Verfolgung aktiv. Der Roboter hält am gespeicherten Abstand.</string>
     <string name="mount_phone">Jetzt Handy einspannen. Nach dem Countdown sucht der Roboter den Ball und fährt auf ihn zu.</string>
     <string name="retry_drive">Bild wieder da · Timer erneut starten</string>
-    <string name="waiting_follow">Verfolgung aktiv. Bewege den Ball weiter weg, damit der Roboter wieder losfährt.</string>
+    <string name="waiting_follow">Verfolgung aktiv. Bewegt sich der Ball, folgt der Roboter und die Wartezeit beginnt von vorn.</string>
     <string name="recalibrate">Kalibrierung starten</string>
     <string name="camera_missing">Keine Rückkamera verfügbar. Schließe ein Handy mit Rückkamera an.</string>
     <string name="camera_permission_denied">Kamerazugriff fehlt. Erlaube ihn in den Android-App-Einstellungen.</string>
@@ -38,7 +38,6 @@
     <string name="curve_left">Linkskurve</string>
     <string name="curve_right">Rechtskurve</string>
     <string name="straight">Geradeaus</string>
-    <string name="target_reached">Ziel erreicht · wartet</string>
     <string name="camera_settings">Kamerabild</string>
     <string name="upside_down">Bild und Lenkung um 180° drehen</string>
     <string name="show_mask">Nur Rot farbig anzeigen</string>
@@ -56,7 +55,9 @@
     <string name="drive_once">Einmal hinfahren</string>
     <string name="drive_continuous">Weiter verfolgen</string>
     <string name="setup_once">Du hast %1$d s zum Einspannen. Nach %2$d s Stillstand am Ball endet die Fahrt.</string>
-    <string name="setup_follow">Du hast %1$d s zum Einspannen. Bewegt sich der Ball weiter weg, fährt der Roboter wieder los.</string>
+    <string name="setup_follow">Du hast %1$d s zum Einspannen. Der Roboter folgt dem Ball, bis dieser %2$d s still liegt. Dann ist die Fahrt fertig.</string>
+    <string name="follow_countdown">Ball liegt still · fertig in %1$d s</string>
+    <string name="follow_done">Geschafft · Ball gefunden</string>
     <string name="once_active">Der Roboter fährt einmal bis zum gespeicherten Abstand.</string>
     <string name="once_wait">Der Roboter steht am Ziel. Muss er wieder fahren oder drehen, beginnt die Wartezeit von vorn.</string>
     <string name="once_countdown">Am Ziel · Fahrt endet in %1$d s</string>

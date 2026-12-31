@@ -29,9 +29,9 @@ final class Fahrversuch implements BildQuelle, Runnable {
         ansicht.setOrientation(LinearLayout.VERTICAL);
         sichtbar = new Button(app);
         sichtbar.setId(R.id.sim_ball);
-        sichtbar.setText("Ball aus");
+        sichtbar.setText(R.string.hide_ball);
         sichtbar.setAllCaps(false);
-        feld = new FeldAnsicht(app, welt, () -> sichtbar.setText("Ball aus"));
+        feld = new FeldAnsicht(app, welt, () -> sichtbar.setText(R.string.hide_ball));
         feld.setId(R.id.sim_feld);
         feld.setBackgroundResource(R.drawable.bg_tile);
         feld.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff102039));
@@ -42,20 +42,20 @@ final class Fahrversuch implements BildQuelle, Runnable {
         sichtbar.setOnClickListener(v -> {
             welt.sichtbar = !welt.sichtbar;
             feld.invalidate();
-            sichtbar.setText(welt.sichtbar ? "Ball aus" : "Ball ein");
+            sichtbar.setText(welt.sichtbar ? R.string.hide_ball : R.string.show_sim_ball);
         });
         CheckBox stoerung = new CheckBox(app);
         stoerung.setId(R.id.sim_stoerung);
-        stoerung.setText("Störobjekte");
+        stoerung.setText(R.string.distractors);
         stoerung.setOnCheckedChangeListener((v, an) -> welt.stoerobjekte = an);
         Button reset = new Button(app);
-        reset.setText("Startbild");
+        reset.setText(R.string.reset_scene);
         reset.setAllCaps(false);
         reset.setOnClickListener(v -> {
             welt.reset();
             feld.spurLoeschen();
             feld.invalidate();
-            sichtbar.setText("Ball aus");
+            sichtbar.setText(R.string.hide_ball);
         });
         float dp = app.getResources().getDisplayMetrics().density;
         zeile.setGravity(android.view.Gravity.CENTER_VERTICAL);
